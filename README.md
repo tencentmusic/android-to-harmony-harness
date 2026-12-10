@@ -11,7 +11,9 @@
 
 ## 快速开始
 
-Python 3.9–3.12 和 Git；在团队包目录执行：
+Python 3.9–3.12 和 Git；在仓库根目录执行。
+
+macOS / Linux：
 
 ```bash
 cd android-harmony-migration-harness
@@ -20,7 +22,17 @@ python3 scripts/harness.py capabilities
 python3 scripts/selftest.py
 ```
 
-Windows 使用 `python`。安装注册、本机工程配置和完整使用方式见
+Windows（`python --version` 须为 3.9–3.12；默认解释器不在范围内时用 `py -3.12` 或 `py -3.11` 执行第 2 条）：
+
+```powershell
+cd android-harmony-migration-harness
+py -3.11 scripts/bootstrap.py
+python scripts/harness.py capabilities
+python scripts/selftest.py
+```
+
+`bootstrap` 创建包内 `.venv`；之后的脚本自动使用它，继续用 `python` 即可。
+安装注册、本机工程配置和完整使用方式见
 [团队包说明](android-harmony-migration-harness/README.md)、
 [Agent 入口](android-harmony-migration-harness/START_HERE.md) 和
 [Windows 说明](android-harmony-migration-harness/WINDOWS.md)。

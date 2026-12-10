@@ -16,7 +16,8 @@ python3 scripts/bootstrap.py
 python3 scripts/selftest.py --output selftest-result.json
 ```
 
-Windows 使用 `python`，详细步骤见 [WINDOWS.md](WINDOWS.md)。bootstrap 创建当前包的 `.venv`；
+Windows 用 `py -3.12` 或 `py -3.11` 执行 bootstrap（`python --version` 须为 3.9–3.12，默认解释器常为 3.13 会被拒绝），
+之后的脚本继续用 `python` 即可，详细步骤见 [WINDOWS.md](WINDOWS.md)。bootstrap 创建当前包的 `.venv`；
 自检只操作临时合成工程，不访问业务设备，不授予业务交付通过。
 可直接告诉 Agent 读取本包 [START_HERE.md](START_HERE.md)，或注册当前目录：
 
