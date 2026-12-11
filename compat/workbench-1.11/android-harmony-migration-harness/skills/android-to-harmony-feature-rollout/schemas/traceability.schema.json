@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/traceability.schema.json",
+  "title": "Migration Traceability Map",
+  "type": "object",
+  "required": ["schema_version", "changes", "reachability", "skeleton_audit", "change_scope"],
+  "properties": {
+    "schema_version": {"enum": [3, 4]},
+    "change_scope": {"type": "object", "required": ["excluded_paths", "large_change_approval"], "properties": {
+      "excluded_paths": {"type": "array", "items": {"type": "object", "required": ["path", "basis", "reviewer_kind", "approval_reference"]}},
+      "large_change_approval": {"type": ["object", "null"]}
+    }},
+    "changes": {"type": "array", "items": {"type": "object", "required": ["id", "status", "parity_ids", "files"]}},
+    "reachability": {"type": "array", "items": {"type": "object"}},
+    "skeleton_audit": {"type": "object"}
+  }
+}

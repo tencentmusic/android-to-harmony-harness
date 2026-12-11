@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Acceptance scheduling event; never grants a quality gate",
+  "type": "object",
+  "required": ["kind"],
+  "properties": {
+    "kind": {"enum": ["configure", "start", "finish", "block", "reopen", "score", "closeout", "close", "resume", "clock", "timing_reconciliation"]},
+    "issue_id": {"type": "string", "minLength": 1},
+    "evidence": {"$ref": "#/$defs/evidence"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "clock"}}},
+      "then": {"required": ["state", "reason"], "properties": {
+        "state": {"enum": ["active", "pause", "wait"]}, "reason": {"type": "string", "minLength": 1}
+      }}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "timing_reconciliation"}}},
+      "then": {"required": ["issue_id", "attempt_id", "reason", "evidence", "excluded_intervals"], "properties": {
+        "excluded_intervals": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}}
+      }}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "configure"}}},
+      "then": {"properties": {"policy": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 5},
+          "max_no_progress": {"type": "integer", "minimum": 1, "maximum": 2},
+          "issue_seconds": {"type": "number", "minimum": 1},
+          "run_seconds": {"type": "number", "minimum": 1},
+          "max_spend": {"type": "number", "minimum": 0},
+          "score_threshold": {"type": "number", "minimum": 1, "maximum": 100}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"enum": ["start", "finish", "block", "reopen"]}}},
+      "then": {"required": ["issue_id"]}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "start"}}},
+      "then": {
+        "required": ["failure_kind", "hypothesis", "strategy", "next_action", "phase"],
+        "properties": {
+          "failure_kind": {"enum": ["product_bug", "evidence_missing", "fixture_missing", "tool_error", "environment"]},
+          "hypothesis": {"type": "string", "minLength": 1},
+          "strategy": {"type": "string", "minLength": 1},
+          "next_action": {"type": "string", "minLength": 1},
+          "phase": {"enum": ["prepare", "execute", "diagnose", "repair", "retest", "wait", "closeout"]},
+          "reserved_spend": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "finish"}}},
+      "then": {
+        "required": ["attempt_id", "outcome", "progress", "finding", "spent", "evidence"],
+        "properties": {
+          "attempt_id": {"type": "string", "minLength": 1},
+          "outcome": {"enum": ["improved", "unchanged", "candidate_fixed", "blocked", "tool_failed", "interrupted"]},
+          "progress": {"type": "boolean"}, "finding": {"type": "string", "minLength": 1},
+          "spent": {"type": "number", "minimum": 0},
+          "reconciled_step_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"enum": ["block", "reopen"]}}},
+      "then": {"required": ["reason", "condition", "evidence"], "properties": {
+        "reason": {"type": "string", "minLength": 1}, "condition": {"type": "string", "minLength": 1}
+      }}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "score"}}},
+      "then": {
+        "required": ["state_id", "rubric_version", "reviewer", "region", "confidence", "functional_status", "critical_findings", "dimensions"],
+        "properties": {
+          "state_id": {"type": "string", "minLength": 1}, "rubric_version": {"const": 1},
+          "reviewer": {"type": "string", "minLength": 1}, "region": {"type": "string", "minLength": 1},
+          "confidence": {"enum": ["high", "medium", "low"]},
+          "functional_status": {"enum": ["passed", "failed", "unverified"]},
+          "critical_findings": {"type": "array", "items": {"type": "string"}},
+          "dimensions": {"type": "object", "additionalProperties": false,
+            "required": ["layout", "content_resources", "visual_style", "state_feedback"],
+            "properties": {
+              "layout": {"$ref": "#/$defs/dimension"}, "content_resources": {"$ref": "#/$defs/dimension"},
+              "visual_style": {"$ref": "#/$defs/dimension"}, "state_feedback": {"$ref": "#/$defs/dimension"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "closeout"}}},
+      "then": {"required": ["item", "status", "reason", "evidence"], "properties": {
+        "item": {"enum": ["knowledge", "normal_start", "configuration", "git_delivery", "acceptance_report"]},
+        "status": {"enum": ["done", "not_applicable", "pending"]}, "reason": {"type": "string", "minLength": 1}
+      }}
+    },
+    {
+      "if": {"properties": {"kind": {"enum": ["close", "resume"]}}},
+      "then": {"required": ["reason", "evidence"], "properties": {"reason": {"type": "string", "minLength": 1}}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "close"}}},
+      "then": {"required": ["disposition"], "properties": {"disposition": {"const": "closed_with_gaps"}}}
+    }
+  ],
+  "$defs": {
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "sha256"], "properties": {
+      "path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+    }}},
+    "dimension": {"type": "object", "required": ["score", "reason", "evidence"], "properties": {
+      "score": {"type": "number", "minimum": 0, "maximum": 30}, "reason": {"type": "string", "minLength": 1},
+      "evidence": {"$ref": "#/$defs/evidence"}
+    }}
+  }
+}

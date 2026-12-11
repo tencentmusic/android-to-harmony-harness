@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/adapter-descriptor.schema.json",
+  "title": "Migration Harness Adapter Descriptor",
+  "type": "object",
+  "required": ["adapter_protocol_version", "id", "version", "capabilities", "executable"],
+  "properties": {
+    "adapter_protocol_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"},
+    "version": {"type": "string", "minLength": 1},
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["android-discovery", "resource-conversion", "ui-generation", "code-generation", "build", "device-test", "functional-test"]
+      }
+    },
+    "executable": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "environment_allowlist": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$"}
+    }
+  },
+  "additionalProperties": false
+}

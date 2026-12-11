@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/execution-scenario.schema.json",
+  "title": "Canonical parity scenario",
+  "$comment": "Every non-deferred acceptance must be covered; runtime validates ID links and source mappings. Missing fixtures may be recorded during planning, never treated as execution PASS.",
+  "type": "object", "required": ["id", "parity_ids", "acceptance_ids", "source_evidence_ids", "preconditions", "actions", "assertions", "required_execution_kind", "fixture"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "parity_ids": {"$ref": "quality-records.schema.json#/$defs/ids", "minItems": 1},
+    "acceptance_ids": {"$ref": "quality-records.schema.json#/$defs/ids", "minItems": 1},
+    "source_evidence_ids": {"$ref": "quality-records.schema.json#/$defs/ids", "minItems": 1},
+    "preconditions": {"$ref": "quality-records.schema.json#/$defs/ids", "minItems": 1},
+    "actions": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["id", "kind", "target"], "properties": {
+        "id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "minLength": 1}, "target": {"type": "string", "minLength": 1}
+      }
+    }},
+    "assertions": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["id", "action_id", "type", "observation_kind", "selector", "expected"], "properties": {
+        "id": {"type": "string", "minLength": 1}, "action_id": {"type": "string", "minLength": 1},
+        "type": {"enum": ["equals", "not_equals", "contains", "count_equals", "distinct_count", "exists", "json_valid", "subset"]},
+        "observation_kind": {"enum": ["ui_snapshot", "network_exchange", "consumer_event", "contract_result"]},
+        "selector": {"type": "string", "minLength": 1}, "expected": {}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"enum": ["count_equals", "distinct_count"]}}, "required": ["type"]}, "then": {"properties": {"expected": {"type": "integer", "minimum": 0}}}},
+        {"if": {"properties": {"type": {"enum": ["exists", "json_valid"]}}, "required": ["type"]}, "then": {"properties": {"expected": {"type": "boolean"}}}}
+      ]
+    }},
+    "required_execution_kind": {"enum": ["device_observed", "contract_executed"]},
+    "fixture": {"$ref": "quality-records.schema.json#/$defs/fixture_reference"},
+    "source_files": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/file"}},
+    "depends_on_scenario_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "default": [], "description": "Optional scheduling dependencies on verified predecessor behavior; does not replace actual preconditions or change acceptance requirements."},
+    "mandatory_regression": {"type": "boolean", "default": false}
+  }
+}

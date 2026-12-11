@@ -1,5 +1,18 @@
 # Android to HarmonyOS Migration Harness
 
+许可证：[MIT](LICENSE)。第三方材料和依赖声明见 [NOTICE.md](NOTICE.md)。
+
+## 工作台兼容性
+
+公开工作台 **1.11.3**（`b6d3ca378707893070394999a8e7ec65aad1d913`）依赖旧协议
+`unified-harness-v2`。本仓初始公开提交 `5e8e679bca0971e59918f91c55587e456ac21806`
+的根目录 Harness 1.8.0 使用 `migration-harness/1`，两者不兼容，会在 capabilities 阶段失败。
+
+工作台用户请使用 [Workbench 1.11 配套包](compat/workbench-1.11/README.md)，
+将 `CLOUD_AGENT_HARNESS_ROOT` 指向其内的 `android-harmony-migration-harness`，
+不要指向本仓根目录的同名包。配套包完整保留旧引擎与门禁，发布文件哈希独立固定。
+根目录新协议 CLI 的以下使用说明继续适用于独立使用者。
+
 通用的 Android → HarmonyOS 迁移编排工具。通过需求、技术、UI 联合评审、真实构建和逐点验收，
 让 CLI/SDK Agent 执行可恢复、可核对的迁移任务。
 

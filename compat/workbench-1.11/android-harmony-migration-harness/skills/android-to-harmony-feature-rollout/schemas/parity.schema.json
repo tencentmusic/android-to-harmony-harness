@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/parity.schema.json",
+  "title": "Migration Parity Matrix",
+  "type": "object",
+  "required": ["schema_version", "scope_approval", "ui_scope", "ui_review", "items", "execution_contract_version", "scenarios"],
+  "properties": {
+    "delivery_scope": {"$ref": "delivery-scope.schema.json"},
+    "schema_version": {"enum": [3, 4]},
+    "execution_contract_version": {"const": 1},
+    "test_exclusions": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/file"}, "description": "Immutable human test-exclusion decisions; runtime validates original contracts, exact action reductions and approval provenance. Excluded tests are not executed or passed."},
+    "scenarios": {"type": "array", "items": {"$ref": "execution-scenario.schema.json"}},
+    "scope_approval": {
+      "type": "object", "properties": {
+        "status": {"type": "string"}, "decision_scope": {"enum": ["facts", "scope"]},
+        "reviewer_kind": {"type": "string"}, "reviewer": {"type": "string"},
+        "basis": {"type": "string"}, "approved_at": {"type": ["string", "null"]},
+        "approval_reference": {"type": "string"}, "approval_evidence": {"$ref": "quality-records.schema.json#/$defs/file"},
+        "review_package_id": {"type": "string"}, "review_package_sha256": {"$ref": "quality-records.schema.json#/$defs/sha256"},
+        "presented_artifact": {"$ref": "quality-records.schema.json#/$defs/file"}
+      },
+      "if": {"properties": {"status": {"const": "approved"}}, "required": ["status"]},
+      "then": {
+        "required": ["decision_scope", "reviewer_kind", "reviewer", "basis", "approved_at", "approval_reference", "approval_evidence", "review_package_id", "review_package_sha256", "presented_artifact"],
+        "properties": {"decision_scope": {"const": "scope"}, "reviewer_kind": {"const": "human"}}
+      }
+    },
+    "ui_scope": {"type": "object", "properties": {
+      "status": {"enum": ["pending", "required", "not_applicable"]},
+      "states": {"type": "array", "items": {"type": "object", "properties": {
+        "components": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/component"}}
+      }}}
+    }},
+    "ui_review": {"type": "object"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "strategy", "evidence_ids", "acceptance_ids"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "strategy": {"enum": ["equivalent", "degrade", "forbid", "defer"]},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "acceptance_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"schema_version": {"const": 4}}, "required": ["schema_version"]}, "then": {"required": ["delivery_scope"], "properties": {"ui_scope": {"properties": {"states": {"items": {"type": "object", "required": ["reference_id", "baseline"], "properties": {"reference_id": {"type": "string", "minLength": 1}, "baseline": {"type": "object", "required": ["kind", "artifact"], "properties": {"kind": {"enum": ["design_frame", "android_capture"]}, "source_id": {"type": "string", "minLength": 1}, "node_id": {"type": "string", "minLength": 1}, "artifact": {"$ref": "quality-records.schema.json#/$defs/file"}}, "allOf": [{"if": {"properties": {"kind": {"const": "design_frame"}}, "required": ["kind"]}, "then": {"required": ["source_id", "node_id"]}}]}}}}}}}}}]
+}

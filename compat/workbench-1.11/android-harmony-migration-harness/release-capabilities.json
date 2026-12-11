@@ -1,0 +1,666 @@
+{
+  "acceptance": {
+    "background_wakeup": false,
+    "closeout_items": [
+      "knowledge",
+      "normal_start",
+      "configuration",
+      "git_delivery",
+      "acceptance_report"
+    ],
+    "command": "runtime --action acceptance --input EVENT.json --operation-id ID",
+    "default_policy": {
+      "issue_seconds": 1800,
+      "max_attempts": 5,
+      "max_no_progress": 2,
+      "max_spend": 0,
+      "run_seconds": 14400,
+      "score_threshold": 80
+    },
+    "failure_kinds": [
+      "product_bug",
+      "evidence_missing",
+      "fixture_missing",
+      "tool_error",
+      "environment"
+    ],
+    "gate_lanes": [
+      "gate:build",
+      "gate:delivery",
+      "gate:environment",
+      "gate:implementation",
+      "gate:review",
+      "gate:static",
+      "gate:visual"
+    ],
+    "score_dimensions": {
+      "content_resources": 25,
+      "layout": 30,
+      "state_feedback": 20,
+      "visual_style": 25
+    },
+    "scores_grant_acceptance": false,
+    "version": 1
+  },
+  "adapter_spi": {
+    "candidate_only": true,
+    "capabilities": [
+      "android-discovery",
+      "build",
+      "code-generation",
+      "device-test",
+      "functional-test",
+      "resource-conversion",
+      "ui-generation"
+    ],
+    "invocation": [
+      "<executable>",
+      "--harness-adapter-request",
+      "<request.json>",
+      "--harness-adapter-output",
+      "<receipt.json>"
+    ],
+    "minimum_phase_by_capability": {
+      "code-generation": "ui_prototype_approved",
+      "resource-conversion": "ui_prototype_approved",
+      "ui-generation": "ui_prototype_approved"
+    },
+    "protocol_version": 1
+  },
+  "adapters": {
+    "hometrans": {
+      "candidate_only": true,
+      "capabilities_command": "adapter-capabilities --adapter hometrans",
+      "optional": true,
+      "protocol_version": 1,
+      "run_command": "run-adapter --adapter hometrans"
+    }
+  },
+  "artifact_schema": {
+    "by_workflow": {
+      "feature_delivery": 4,
+      "legacy_migration": 3
+    },
+    "current": 3,
+    "readable": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "writable": [
+      3,
+      4
+    ]
+  },
+  "artifacts": {
+    "evidence": "evidence-ledger.json",
+    "manifest": "manifest.json",
+    "parity": "parity-matrix.json",
+    "traceability": "traceability-map.json",
+    "verification": "verification-report.json"
+  },
+  "commands": [
+    "capabilities",
+    "runtime",
+    "render-docs",
+    "visual-preflight",
+    "adapter-capabilities",
+    "run-adapter",
+    "capture-screen",
+    "start",
+    "resume",
+    "review-ui",
+    "run-build",
+    "compare-visual",
+    "review-visual",
+    "status",
+    "verify",
+    "finalize",
+    "record-context",
+    "record-evidence",
+    "record-parity",
+    "record-change",
+    "record-static",
+    "record-device",
+    "record-functional",
+    "record-package-set",
+    "adapter-validate",
+    "adapter-run"
+  ],
+  "compatibility": {
+    "build_receipts": "Build receipts require current validation and a complete current or audited-compatible engine fingerprint; unknown or mixed versions remain stale; never rewrite recorded SHA",
+    "legacy_runs": "Readable through status/resume; missing strict gate contracts remain blockers. Reconcile evidence, scope, and human UI review explicitly before implementation; do not copy gate markers to claim approval",
+    "negotiation": "Check implementation_id, commands, gate_versions, and adapter protocols; artifact schema version alone does not imply gate compatibility"
+  },
+  "device_diagnostics": {
+    "actions": [
+      "observe",
+      "launch",
+      "dismiss"
+    ],
+    "arbitrary_coordinates": false,
+    "candidate_only": true,
+    "command": "runtime --action device-smoke --input REQUEST.json --operation-id ID",
+    "dismiss_action_fields": [
+      "observation_operation_id",
+      "hierarchy",
+      "reason"
+    ],
+    "human_consent_automatic": false,
+    "observation_max_age_seconds": 180,
+    "requires_controlled_installation": true,
+    "requires_fixture": false
+  },
+  "device_preparation": {
+    "command": "runtime --action device-prepare --input REQUEST.json --operation-id ID",
+    "failure_policy": "warning_continue_independent_work",
+    "lifecycle_override": "screen_timeout_policy=preserve",
+    "screen_off_timeout_ms": 7200000
+  },
+  "execution_policy": {
+    "accepted_mcp_policies": [
+      "local_first_then_targeted_remote",
+      "wiki_first_then_codegraph_then_targeted_local"
+    ],
+    "default_max_changed_files": 80,
+    "mcp_policy": "wiki_first_then_codegraph_then_targeted_local",
+    "mode": "strict",
+    "status_heartbeat": "after_each_evidence_scope_or_code_batch"
+  },
+  "execution_preflight": {
+    "actions": [
+      "execution-plan",
+      "prepare-fixtures",
+      "android-reference"
+    ],
+    "android_reference": "adb_screenshot_hierarchy_actions_package_identity",
+    "approval_collection": "with_scope_and_solution",
+    "background_wakeup": false,
+    "changes_quality_gates": false,
+    "coverage": [
+      "protocol",
+      "data_state",
+      "controls",
+      "hit_testing",
+      "rendering",
+      "lifecycle",
+      "native_sdk"
+    ],
+    "dependency_kinds": [
+      "device",
+      "unlock",
+      "login",
+      "permission",
+      "account_role",
+      "data",
+      "network",
+      "service",
+      "toolchain",
+      "signing",
+      "resource",
+      "tool_error",
+      "evidence",
+      "approval"
+    ],
+    "effects": [
+      "read_only",
+      "navigation",
+      "account_write",
+      "publish",
+      "delete",
+      "paid"
+    ],
+    "missing_data": "prepare_isolated_mock",
+    "spend_unit": "integer_smallest_currency_unit",
+    "version": 1,
+    "wait_policy": "only_after_independent_work"
+  },
+  "exit_codes": {
+    "0": "command completed or requested verification level passed",
+    "2": "artifacts are readable but the requested gate is not satisfied",
+    "3": "contract, schema, path, snapshot, or argument error",
+    "4": "run-build executed Hvigor and it returned a non-zero exit code",
+    "5": "an external adapter completed with a non-zero exit code or failed receipt"
+  },
+  "gate_versions": {
+    "change_scope": 1,
+    "delivery": 1,
+    "execution_discipline": 1,
+    "interaction_contract": 1,
+    "post_implementation_visual": 1,
+    "ui_review": 2,
+    "visual_comparison_policy": 2
+  },
+  "implementation_id": "unified-harness-v2",
+  "integration_boundary": {
+    "delivery_claim": "delivery_ready",
+    "external_tools": "produce candidate evidence, code, captures, and reports",
+    "harness": "validates receipts and derives the highest defensible phase"
+  },
+  "journal": {
+    "automatic_request_id_commands": [
+      "capture-screen",
+      "run-adapter",
+      "run-build"
+    ],
+    "automatic_request_id_policy": "When --operation-id is omitted, derive it from the command arguments and HomeTrans request hash; an in-doubt execution is never replayed",
+    "in_doubt_adapter_policy": "do not rerun when a started adapter operation has no valid receipt",
+    "journaled_mutation_commands": [
+      "adapter-run",
+      "capture-screen",
+      "compare-visual",
+      "finalize",
+      "record-change",
+      "record-context",
+      "record-device",
+      "record-evidence",
+      "record-functional",
+      "record-package-set",
+      "record-parity",
+      "record-static",
+      "review-ui",
+      "review-visual",
+      "run-adapter",
+      "run-build",
+      "start"
+    ],
+    "operation_id_required_for_idempotency": true,
+    "operation_idempotency": "same operation_id + command + payload reuses committed execution; finalize always rechecks current delivery facts",
+    "path": "harness-events.jsonl",
+    "version": 1
+  },
+  "name": "android-to-harmony-feature-rollout-harness",
+  "package_set": {
+    "bound_into_delivery_facts": true,
+    "optional_for_single_package_runs": true,
+    "schema_version": 1
+  },
+  "phase_aliases": {
+    "android_equivalent": "functional_parity_passed",
+    "device_verified": "device_smoke_passed"
+  },
+  "phases": [
+    "initialized",
+    "context_ready",
+    "evidence_ready",
+    "scope_approved",
+    "ui_prototype_approved",
+    "implemented",
+    "wired",
+    "build_passed",
+    "device_smoke_passed",
+    "visual_parity_passed",
+    "functional_parity_passed",
+    "delivery_ready"
+  ],
+  "protocol_version": 1,
+  "quality_contract": {
+    "engine_files": {
+      "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+      "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+      "harness_device.py": "c04e72e4ef0b82056aff79ff19508390f99745a21aaad52c0117f52f64e5f6d3",
+      "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+      "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+      "harness_recording.py": "728c5ae0b5c3d0e608419c95cedbb0e4bd3d927d46668cc76ca05e0c21532ea6",
+      "harness_review.py": "942ce23b30397f7fff52419a75abe7261d85bb22ffdf36c0448a1b9b2353d421",
+      "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+      "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+      "migration_harness.py": "4ae7f4d7b2a9b7f2a0b2fe77be8b6b5e9c7bdd88d37948e7bf7a5b3a28693b60"
+    },
+    "legacy_policy": "readable, but missing review/execution/provenance evidence is not silently upgraded or passed",
+    "receipt_compatibility": {
+      "compatible_releases": [
+        {
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "9f992cbec33a5e1a806999343254bfde5327bb950ea5afa2813935f7f889dc1f",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "5473217c8db26001d41021a8994bd2ee19b9577d9776ee929bde1cb9de3aa2f0"
+        },
+        {
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "1ddf8dc1531d32d5ecffcaccbbe0d05d5be4d46897fc9a93bb3db52f42edff98",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "4844342285cc475874980eb4136f28c7f04a5915180fca52d21c330b3b453a54"
+        },
+        {
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "5aed3943bce8f161929f0b71da43d4082bcf52131be6707a0ac48b306265d40f",
+          "harness_runtime.py": "ecb266655cfcc183038b5d55975a26439636e237a8daa038eb736175f75ed73e",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "48ad0649222d2743f0b2d9fa3e0333eb42655c4c4d5b8e38373b85be6f44b593"
+        },
+        {
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "86e782a286fc279f05c4e5e827a9ecd22070a5f09554eafde28a563609d6f04f",
+          "harness_runtime.py": "ecb266655cfcc183038b5d55975a26439636e237a8daa038eb736175f75ed73e",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "0ac03af10929418ccdc6947fb6c2a3a818019a8bcc4e98fed0792740026af24e"
+        },
+        {
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "61b047075d89a6f3b0a8edce4a1d8f1beb520e6eaa24f58c235da427c41cbc1a",
+          "harness_runtime.py": "205aa76cf18e9c7112a7e8672012701b2e24bf891ce687f27792bdcd3ca2654f",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "608b571a29a35fcc7be134fdf56ef8a74799f20c301a0d34b6089a2fc72af99a"
+        },
+        {
+          "harness_delivery.py": "2bee54a6a36759997d4a9e0d3eb02029238594eecf6485c9c1f33fc50faef606",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "a596e4d975a8ad2739b34b33f66cc253928210a5e97e38ab1a9ef5367a0ca660",
+          "harness_runtime.py": "205aa76cf18e9c7112a7e8672012701b2e24bf891ce687f27792bdcd3ca2654f",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "82c44252eb6e4ecec29007043957076c571d5737f3ab5232a0317ed54ea4a9fd"
+        },
+        {
+          "harness_delivery.py": "2f548f37cab1e3ca9974d02d8ddc2715fdf58f9d82ecc48bd7777d601160dbd3",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "a596e4d975a8ad2739b34b33f66cc253928210a5e97e38ab1a9ef5367a0ca660",
+          "harness_runtime.py": "205aa76cf18e9c7112a7e8672012701b2e24bf891ce687f27792bdcd3ca2654f",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "591319f13eed5cc6675214ceb7583f49cb61b8b957eaf13cfdc1e444a1f515f5"
+        },
+        {
+          "harness_delivery.py": "4702a411863c2f18d91ccfc49f86e7ba89b9cf9cfdd7eb0b1312ce9b0be1612d",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "2578f8fcf1fd4743f04fdabf8e1c6c6ebc5d7714893108120b63a3e40258bfd4",
+          "harness_runtime.py": "205aa76cf18e9c7112a7e8672012701b2e24bf891ce687f27792bdcd3ca2654f",
+          "harness_visual_provenance.py": "ce01cb37e455cc6105da15d16c5d9e85bd5025453a9929511a81f8881d380c10",
+          "migration_harness.py": "076f5acf2d58bfe3a92d3213123566d9e1ccd119dea77fadc43a4d32ac92b5ca"
+        },
+        {
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "473f77aae578d4c269de85125ee16ca7bfd885e6248d086ac260f7b89a44ef9a",
+          "harness_visual_provenance.py": "124ed617b012e1c8048fd27beb61bdfa8cd12ccf5f04c6031e3e3d72835b8499",
+          "migration_harness.py": "7c4b5d110c8b58aee42ff1c6706bf978a7f60f87b4a94efa1f5360cec19c4df5"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c157969a2513408e9faf038eac1ac84c0d8664c81087559c3e8ed728215c8ee6",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "473f77aae578d4c269de85125ee16ca7bfd885e6248d086ac260f7b89a44ef9a",
+          "harness_visual_provenance.py": "124ed617b012e1c8048fd27beb61bdfa8cd12ccf5f04c6031e3e3d72835b8499",
+          "migration_harness.py": "b9ef1917d60579d4e5db60bf251b6102e079aa460e3d8b30fe72230d1e8b2755"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c157969a2513408e9faf038eac1ac84c0d8664c81087559c3e8ed728215c8ee6",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "8980b69ea81f617bef4f1906ee7883d083ab0218860380f1e3bcba288b1ba324",
+          "harness_visual_provenance.py": "124ed617b012e1c8048fd27beb61bdfa8cd12ccf5f04c6031e3e3d72835b8499",
+          "migration_harness.py": "b2251b9d224cb6a8c05ea3e64fd3dc2a677a731c1014ca285ab5a4deb0889a0c"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c157969a2513408e9faf038eac1ac84c0d8664c81087559c3e8ed728215c8ee6",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "124ed617b012e1c8048fd27beb61bdfa8cd12ccf5f04c6031e3e3d72835b8499",
+          "migration_harness.py": "0ee09edcb73602dbf060b61da248b717dcfed9f43a4c03ad8f16e30b9d581633"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c157969a2513408e9faf038eac1ac84c0d8664c81087559c3e8ed728215c8ee6",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "124ed617b012e1c8048fd27beb61bdfa8cd12ccf5f04c6031e3e3d72835b8499",
+          "migration_harness.py": "ff6df3060ba82ea49a6c8cd02eebc9beda75535461d00bf31e34d969c1a9ef60"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c157969a2513408e9faf038eac1ac84c0d8664c81087559c3e8ed728215c8ee6",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "124ed617b012e1c8048fd27beb61bdfa8cd12ccf5f04c6031e3e3d72835b8499",
+          "migration_harness.py": "cca9f4d813a2b331eda8656bd5b205704a50b5f2bbd5bb172b7b8b7f3ea2da43"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "98e8135955770b64d62767ff85b44827dde0c674842dc77d4fac4a9e29219be8",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "cc8e190435f05952a3c290a3ac58b82167e61510183fed8abc9a30b5525b64a8"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "29395ae5ce4a6357cf1ff63b087898ef0e8c3fb2e0bee16555494660b980ab86",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "fa76b716b3b22bbb5ccbd5be13bd82b19de26ca653441e9bca80d9acd3d32f13",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "557211fa3717d0a1153647861a22b3ce6585625d24e69c46b8870dd454f4dd7e"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "61e004a91271fff5c2544bab20192aef2da34b7e15452f14e41bcacc08800911",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "fa76b716b3b22bbb5ccbd5be13bd82b19de26ca653441e9bca80d9acd3d32f13",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "26539d4b7134bb54c42d7aa22268af74597f8564711fdffbd1aa8072dd91ffee"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c78817c56712c7f2bd08df75289ede5da7a493831c2b468fb45e2aeec86b00df",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "67d66d7981efcb477c5ab261634a92bad3ac9fc6cfb042805330bd2f00e3cc6e",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "0935ea261a3e1a485e3b6abfe5c830ead4328207a4a891dc68dacbef85d7c176"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "c78817c56712c7f2bd08df75289ede5da7a493831c2b468fb45e2aeec86b00df",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "67d66d7981efcb477c5ab261634a92bad3ac9fc6cfb042805330bd2f00e3cc6e",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "cd75df85f9fd0df067272cfeac4cbf0d473361532730faeaa7f676e78ac2b9c6"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "0a8159f36d376398ab9e66bee45f5eb05e4d782a7d8bdcec548b74ee0039ee48",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "67d66d7981efcb477c5ab261634a92bad3ac9fc6cfb042805330bd2f00e3cc6e",
+          "harness_review.py": "593b144d9dc0472d452ccd61b5f8c11ccdba4971d7de934457b96856aa8e17eb",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "14f3ca421d2b6c828eefe77ba0562af07aad488786fdca4309e60e557d0dc856"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "0a8159f36d376398ab9e66bee45f5eb05e4d782a7d8bdcec548b74ee0039ee48",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "67d66d7981efcb477c5ab261634a92bad3ac9fc6cfb042805330bd2f00e3cc6e",
+          "harness_review.py": "942ce23b30397f7fff52419a75abe7261d85bb22ffdf36c0448a1b9b2353d421",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "a646502cc6c9898a5d8999aab6640313f823272d8d25a8bf28185badea6407e2"
+        },
+        {
+          "harness_acceptance.py": "0564e62f96a8b0b3d0f6dc040892b343db0a79f7598a20fac52727df3d27377d",
+          "harness_delivery.py": "1b838a084be5df85c4a9c83fa1b6f972eb54d45fbb24ff2e9d85fd6622e96852",
+          "harness_device.py": "51d784c98318d28d48f27fa66ae73802b3deebc713bdc8179c2a11f661fb7d53",
+          "harness_execution.py": "44a8b35d70d3a496b37ebf22ed048479f368a5f06a17f332a7a4a1a62567e5f7",
+          "harness_preflight.py": "27aed7484dd3362e0d8b59b06f5b695ee4874d46a6579b615c4fd795a6927b76",
+          "harness_recording.py": "f4ae9216f02b642d075c45cd52410e32bb238c4e96db2cf59792981bf26d9cd8",
+          "harness_review.py": "942ce23b30397f7fff52419a75abe7261d85bb22ffdf36c0448a1b9b2353d421",
+          "harness_runtime.py": "3c03f8a150c9f0faf0039f7b2ca04e15e364ee7420ff8b9042611863a337d52a",
+          "harness_visual_provenance.py": "fb0a7bbe9f9786cc8d54df467286fb0c15334224861ce1dade948be182dd3e84",
+          "migration_harness.py": "0da5712da3d667fb3254614c6ced95173667ef423fb473bb37d4a19c432a17e1"
+        }
+      ],
+      "policy": "audited_full_engine_fingerprint_then_current_validation"
+    },
+    "review_boundary": "user inputs -> local source investigation -> current-task review package -> human scope approval",
+    "version": 1,
+    "visual_acceptance": {
+      "automatic_scores_immutable": true,
+      "decisions": [
+        "approved",
+        "accepted_with_differences",
+        "rejected"
+      ],
+      "human_evidence_required": true,
+      "version": 1
+    }
+  },
+  "record_commands": {
+    "record-change": {
+      "artifact": "traceability",
+      "section": null
+    },
+    "record-context": {
+      "artifact": "manifest",
+      "section": "code_intelligence"
+    },
+    "record-device": {
+      "artifact": "verification",
+      "section": "device"
+    },
+    "record-evidence": {
+      "artifact": "evidence",
+      "section": null
+    },
+    "record-functional": {
+      "artifact": "verification",
+      "section": "functional"
+    },
+    "record-package-set": {
+      "artifact": "verification",
+      "section": "package_set"
+    },
+    "record-parity": {
+      "artifact": "parity",
+      "section": null
+    },
+    "record-static": {
+      "artifact": "verification",
+      "section": "static"
+    }
+  },
+  "record_sections": {
+    "record-context --section application": "manifest.application",
+    "record-context --section delivery-input": "manifest.delivery_input",
+    "record-functional --section independent-review": "verification.independent_review"
+  },
+  "runtime": {
+    "background_wakeup": false,
+    "build_runner_version": 2,
+    "decision_owner": "core",
+    "default_idle_timeout_seconds": 600,
+    "default_timeout_seconds": 1800,
+    "host_integration": "none",
+    "log_mode": "live_file",
+    "pending_operations_block_delivery": true,
+    "quick_status_authoritative": false,
+    "saved_wait_respected": true,
+    "state_scope": "run",
+    "version": 1
+  },
+  "schemas": {
+    "acceptance_event": "schemas/acceptance-event.schema.json",
+    "adapter_descriptor": "schemas/adapter-descriptor.schema.json",
+    "adapter_receipt": "schemas/adapter-receipt.schema.json",
+    "artifacts": {
+      "evidence": "schemas/evidence.schema.json",
+      "manifest": "schemas/manifest.schema.json",
+      "parity": "schemas/parity.schema.json",
+      "traceability": "schemas/traceability.schema.json",
+      "verification": "schemas/verification.schema.json"
+    },
+    "device_step": "schemas/device-step.schema.json",
+    "directory": "schemas",
+    "draft": "https://json-schema.org/draft/2020-12/schema",
+    "execution_plan": "schemas/execution-plan.schema.json",
+    "package_set": "schemas/package-set.schema.json"
+  },
+  "strategies": [
+    "defer",
+    "degrade",
+    "equivalent",
+    "forbid"
+  ],
+  "supported_protocol_versions": [
+    1
+  ],
+  "visual_metric_policies": {
+    "masked-windowed-ssim+mae": {
+      "maximum_normalized_mae": 0.12,
+      "minimum_ssim": 0.85
+    }
+  },
+  "workflows": {
+    "feature_delivery": {
+      "android_repository_limit": null,
+      "baseline_kinds": [
+        "design_frame",
+        "android_capture"
+      ],
+      "contract_version": 1,
+      "gate_versions": {
+        "change_scope": 1,
+        "delivery": 1,
+        "execution_discipline": 1,
+        "feature_delivery": 1,
+        "interaction_contract": 1,
+        "post_implementation_visual": 1,
+        "ui_review": 2,
+        "visual_comparison_policy": 2
+      },
+      "input_schema": "schemas/delivery-input.schema.json",
+      "multiple_android_repositories": true,
+      "multiple_mrs": true,
+      "prototype_required": false,
+      "remote_fetch_owner": "agent_or_connector",
+      "same_android_repository": false,
+      "schema_version": 4,
+      "scope_schema": "schemas/delivery-scope.schema.json",
+      "unsupported_aliases": [
+        "android_equivalent"
+      ],
+      "verified_against": "approved_requirement_scope"
+    },
+    "legacy_migration": {
+      "schema_version": 3,
+      "verified_against": "android_behavior"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Execution dependencies, alternatives and existing user authorizations",
+  "type": "object",
+  "required": ["version", "run_id", "scenarios", "dependencies", "authorizations"],
+  "properties": {
+    "version": {"const": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "scenarios": {"type": "array", "items": {
+      "type": "object", "required": ["scenario_id", "effects", "coverage"],
+      "properties": {
+        "scenario_id": {"type": "string", "minLength": 1},
+        "effects": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/effect"}},
+        "coverage": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["protocol", "data_state", "controls", "hit_testing", "rendering", "lifecycle", "native_sdk"]}},
+        "mock_fixture": {"$ref": "quality-records.schema.json#/$defs/file"},
+        "injection_recipe": {"$ref": "quality-records.schema.json#/$defs/file"},
+        "production_smoke_scenario_id": {"type": "string", "minLength": 1},
+        "mock_boundary": {"type": "string", "minLength": 1}
+      }
+    }},
+    "dependencies": {"type": "array", "items": {
+      "type": "object", "required": ["id", "kind", "status", "scenario_ids", "reason"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["device", "unlock", "login", "permission", "account_role", "data", "network", "service", "toolchain", "signing", "resource", "tool_error", "evidence", "approval"]},
+        "status": {"enum": ["ready", "repairable", "human", "unavailable"]},
+        "scenario_ids": {"$ref": "#/$defs/ids"},
+        "blocked_actions": {"type": "array", "uniqueItems": true, "items": {"enum": ["complete_build", "complete_static_checks", "complete_implementation", "complete_reachability", "complete_visual_comparison_or_record_existing_decision"]}},
+        "reason": {"type": "string", "minLength": 1},
+        "condition": {"type": "string", "minLength": 1},
+        "recovery_action": {"type": "string", "minLength": 1},
+        "attempts": {"type": "integer", "minimum": 0},
+        "max_attempts": {"type": "integer", "minimum": 1, "maximum": 3}
+      }
+    }},
+    "authorizations": {"type": "array", "items": {
+      "type": "object", "required": ["id", "scenario_ids", "effects", "account_ref", "target_ref", "evidence"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "scenario_ids": {"$ref": "#/$defs/ids"},
+        "effects": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/effect"}},
+        "account_ref": {"type": "string", "minLength": 1},
+        "target_ref": {"type": "string", "minLength": 1},
+        "max_spend": {"type": "integer", "minimum": 0},
+        "currency": {"type": "string", "minLength": 1},
+        "evidence": {"$ref": "quality-records.schema.json#/$defs/file"}
+      }
+    }},
+    "android_probes": {"type": "array", "items": {
+      "type": "object", "required": ["id", "scenario_ids", "trigger", "request"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "scenario_ids": {"$ref": "#/$defs/ids"},
+        "trigger": {"enum": ["source_runtime_conflict", "unclear_interaction", "native_lifecycle", "repeated_no_progress"]},
+        "status": {"enum": ["pending", "resolved", "blocked"]},
+        "reason": {"type": "string", "minLength": 1},
+        "resolution_evidence": {"$ref": "quality-records.schema.json#/$defs/file"},
+        "request": {"type": "object", "required": ["question", "expected", "state_id", "account_state", "device", "action", "effect"]}
+      }
+    }}
+  },
+  "$defs": {
+    "ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "effect": {"enum": ["read_only", "navigation", "account_write", "publish", "delete", "paid"]}
+  }
+}

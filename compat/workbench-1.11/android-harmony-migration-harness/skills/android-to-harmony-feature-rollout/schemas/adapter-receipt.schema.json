@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/adapter-receipt.schema.json",
+  "title": "Migration Harness Adapter Receipt",
+  "type": "object",
+  "required": ["adapter_protocol_version", "operation_id", "run_id", "adapter_id", "adapter_version", "capability", "status", "outputs"],
+  "properties": {
+    "adapter_protocol_version": {"const": 1},
+    "operation_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "format": "uuid"},
+    "adapter_id": {"type": "string", "minLength": 1},
+    "adapter_version": {"type": "string", "minLength": 1},
+    "capability": {"type": "string", "minLength": 1},
+    "status": {"enum": ["succeeded", "failed"]},
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "media_type": {"type": "string"}
+        }
+      }
+    }
+  }
+}

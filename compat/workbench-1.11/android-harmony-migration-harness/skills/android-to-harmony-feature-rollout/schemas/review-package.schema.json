@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/review-package.schema.json",
+  "title": "Agent-generated current-task review package",
+  "$comment": "Pending packages are writable. Only runtime-validated ready packages can satisfy evidence readiness; a ready package is not an approval.",
+  "type": "object", "required": ["version", "id", "status", "android_snapshot", "input_refs", "evidence_ids", "effects", "open_questions", "presentation"],
+  "properties": {
+    "version": {"const": 1}, "id": {"type": "string"}, "status": {"enum": ["pending", "ready"]},
+    "android_snapshot": {"anyOf": [{"type": "null"}, {"$ref": "quality-records.schema.json#/$defs/snapshot"}]},
+    "input_refs": {"type": "array", "items": {
+      "type": "object", "required": ["kind", "reference"], "properties": {
+        "kind": {"enum": ["user_input", "source_entry", "provided_material"]}, "reference": {"type": "string", "minLength": 1},
+        "artifact": {"anyOf": [{"type": "null"}, {"$ref": "quality-records.schema.json#/$defs/file"}]}
+      }
+    }},
+    "evidence_ids": {"$ref": "quality-records.schema.json#/$defs/ids"},
+    "effects": {"type": "array", "items": {
+      "type": "object", "required": ["id", "kind", "description", "evidence_ids", "artifact"], "properties": {
+        "id": {"type": "string", "minLength": 1}, "kind": {"enum": ["device_capture", "historical_reference", "source_derived", "design_reference"]},
+        "description": {"type": "string", "minLength": 1}, "evidence_ids": {"$ref": "quality-records.schema.json#/$defs/ids", "minItems": 1},
+        "artifact": {"$ref": "quality-records.schema.json#/$defs/file"}, "platform": {"enum": ["android", "harmony"]},
+        "source_snapshot": {"$ref": "quality-records.schema.json#/$defs/snapshot"}
+      },
+      "if": {"properties": {"kind": {"const": "device_capture"}}, "required": ["kind"]},
+      "then": {"required": ["platform", "source_snapshot"]}
+    }},
+    "open_questions": {"type": "array", "items": {
+      "type": "object", "required": ["id", "question", "status", "investigation"], "properties": {
+        "id": {"type": "string", "minLength": 1}, "question": {"type": "string", "minLength": 1},
+        "status": {"enum": ["open", "resolved"]}, "blocks_scope": {"type": "boolean", "default": true},
+        "resolution": {"type": "string", "minLength": 1},
+        "investigation": {"type": "object", "required": ["searched_paths", "queries", "candidates", "findings", "remaining_gap"], "properties": {
+          "searched_paths": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "queries": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "candidates": {"type": "array"}, "findings": {"type": "string", "minLength": 1}, "remaining_gap": {"type": "string", "minLength": 1}
+        }}
+      },
+      "if": {"properties": {"status": {"const": "resolved"}}, "required": ["status"]}, "then": {"required": ["resolution"]}
+    }},
+    "presentation": {"anyOf": [{"type": "null"}, {
+      "type": "object", "required": ["thread_reference", "presented_at", "package_sha256", "artifact"], "properties": {
+        "thread_reference": {"type": "string", "minLength": 1}, "presented_at": {"type": "string", "minLength": 1},
+        "package_sha256": {"$ref": "quality-records.schema.json#/$defs/sha256"}, "artifact": {"$ref": "quality-records.schema.json#/$defs/file"}
+      }
+    }]}
+  },
+  "if": {"properties": {"status": {"const": "ready"}}, "required": ["status"]},
+  "then": {"properties": {
+    "id": {"type": "string", "minLength": 1}, "android_snapshot": {"$ref": "quality-records.schema.json#/$defs/snapshot"},
+    "input_refs": {"minItems": 1}, "evidence_ids": {"minItems": 1}
+  }}
+}

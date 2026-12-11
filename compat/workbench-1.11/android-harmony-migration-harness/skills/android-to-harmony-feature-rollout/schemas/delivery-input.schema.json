@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/delivery-input.schema.json",
+  "title": "同期需求固定资料",
+  "type": "object",
+  "required": [
+    "version",
+    "work_item_id",
+    "revision",
+    "sources"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "work_item_id": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "locator",
+          "revision",
+          "captured_at",
+          "artifact"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "requirements",
+              "design",
+              "android_mr"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "captured_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact": {
+            "$ref": "quality-records.schema.json#/$defs/file"
+          },
+          "base_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "head_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "start_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "reference_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "integration_basis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repository": {
+            "type": "object",
+            "description": "Optional per-MR Android Git snapshot; absent uses manifest.android. No repository count limit.",
+            "required": [
+              "root",
+              "branch",
+              "head",
+              "worktree_fingerprint"
+            ],
+            "properties": {
+              "root": {
+                "type": "string",
+                "minLength": 1
+              },
+              "branch": {
+                "type": "string",
+                "minLength": 1
+              },
+              "head": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "worktree_fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "worktree_dirty": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "android_mr"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "base_commit",
+            "head_commit",
+            "start_commit",
+            "reference_commit",
+            "integration_basis"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "design"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "node_id"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$comment": "空输入仅用于初始化；运行时核查固定文件、MR 元数据和 Git 对象。"
+}
