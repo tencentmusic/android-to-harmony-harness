@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/fxwiki-bridge.schema.json",
+  "title": "fxwiki bridge for a migration case",
+  "type": "object",
+  "required": [
+    "version",
+    "capability",
+    "feature_id",
+    "wiki_root",
+    "package_relpath",
+    "wiki_paths",
+    "wiki_publish_policy",
+    "harness",
+    "snapshots"
+  ],
+  "properties": {
+    "version": {"const": 1},
+    "capability": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "feature_id": {"type": "string", "minLength": 1},
+    "feature_id_maps_to_capability": {"type": "boolean"},
+    "wiki_root": {"type": "string", "minLength": 1},
+    "package_relpath": {"type": "string", "minLength": 1},
+    "wiki_paths": {
+      "type": "object",
+      "required": ["readme", "implementation", "code_map_android", "code_map_harmony"],
+      "properties": {
+        "readme": {"type": "string"},
+        "implementation": {"type": "string"},
+        "code_map_android": {"type": "string"},
+        "code_map_harmony": {"type": "string"}
+      }
+    },
+    "wiki_publish_policy": {
+      "enum": ["delivery_ready_only", "scope_draft_and_delivery"]
+    },
+    "harness": {
+      "type": "object",
+      "required": ["run_id", "harness_run_dir", "last_verified_phase"],
+      "properties": {
+        "run_id": {"type": "string"},
+        "harness_run_dir": {"type": "string"},
+        "last_verified_phase": {"type": "string"}
+      }
+    },
+    "snapshots": {
+      "type": "object",
+      "required": ["android_head", "harmony_head"],
+      "properties": {
+        "android_head": {"type": "string", "minLength": 7},
+        "harmony_head": {"type": "string", "minLength": 7}
+      }
+    },
+    "catalog_match": {
+      "type": "object",
+      "properties": {
+        "match_by": {"type": ["string", "null"]},
+        "requested_capability": {"type": "string"},
+        "requested_package_relpath": {"type": "string"},
+        "remapped": {"type": "boolean"}
+      }
+    }
+  }
+}

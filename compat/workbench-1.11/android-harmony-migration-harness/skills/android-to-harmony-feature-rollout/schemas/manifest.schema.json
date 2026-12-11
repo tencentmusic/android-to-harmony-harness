@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/manifest.schema.json",
+  "title": "Migration Harness Manifest",
+  "type": "object",
+  "required": [
+    "harness_protocol_version", "schema_version", "run_id", "feature_id", "goal", "mode",
+    "harness_run_dir", "artifact_root", "profile", "profile_sha256", "comparison_base",
+    "comparison_base_commit", "android", "harmony", "android_entry", "harmony_target",
+    "code_intelligence", "gate_versions", "harness_implementation_id", "harness_quality_version", "application", "execution_policy"
+  ],
+  "properties": {
+    "workflow": {"enum": ["legacy_migration", "feature_delivery"]},
+    "delivery_input": {"$ref": "delivery-input.schema.json"},
+    "harness_protocol_version": {"const": 1},
+    "harness_implementation_id": {"const": "unified-harness-v2"},
+    "harness_quality_version": {"const": 1},
+    "schema_version": {"enum": [3, 4]},
+    "run_id": {"type": "string", "format": "uuid"},
+    "feature_id": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "mode": {"enum": ["analysis", "implementation", "end-to-end"]},
+    "harness_run_dir": {"type": "string", "minLength": 1},
+    "artifact_root": {"type": "string", "minLength": 1},
+    "profile": {"type": "string", "minLength": 1},
+    "profile_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "comparison_base": {"type": "string", "minLength": 1},
+    "comparison_base_commit": {"type": "string", "minLength": 7},
+    "android": {"$ref": "#/$defs/snapshot"},
+    "harmony": {"$ref": "#/$defs/snapshot"},
+    "android_entry": {"type": "string", "minLength": 1},
+    "harmony_target": {"type": "string", "minLength": 1},
+    "application": {
+      "type": "object", "required": ["bundle_name"],
+      "properties": {"bundle_name": {"type": "string"}, "target": {"type": "string", "minLength": 1}},
+      "$comment": "start discovers bundle_name when possible. Empty does not block initial template creation, but blocks device evidence until locally resolved."
+    },
+    "implementation_actor_id": {"type": "string", "minLength": 1},
+    "execution_policy": {
+      "type": "object", "required": ["mode", "status_heartbeat", "mcp_policy", "max_changed_files"],
+      "properties": {
+        "mode": {"const": "strict"}, "status_heartbeat": {"const": "after_each_evidence_scope_or_code_batch"},
+        "mcp_policy": {"enum": ["wiki_first_then_codegraph_then_targeted_local", "local_first_then_targeted_remote"]},
+        "max_changed_files": {"type": "integer", "minimum": 1, "maximum": 10000}
+      }
+    },
+    "code_intelligence": {"type": "object"},
+    "gate_versions": {"type": "object"}
+  },
+  "$defs": {
+    "snapshot": {
+      "type": "object",
+      "required": ["root", "branch", "head", "worktree_fingerprint"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "branch": {"type": "string", "minLength": 1},
+        "head": {"type": "string", "minLength": 7},
+        "worktree_fingerprint": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"schema_version": {"const": 4}}, "required": ["schema_version"]}, "then": {"required": ["workflow", "delivery_input"], "properties": {"workflow": {"const": "feature_delivery"}, "gate_versions": {"required": ["feature_delivery"], "properties": {"feature_delivery": {"const": 1}}}}}, "else": {"not": {"required": ["delivery_input"]}}}]
+}

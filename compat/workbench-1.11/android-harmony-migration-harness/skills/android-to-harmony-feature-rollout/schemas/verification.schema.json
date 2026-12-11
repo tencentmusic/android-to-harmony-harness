@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/verification.schema.json",
+  "title": "Migration Verification Report",
+  "type": "object",
+  "required": ["schema_version", "static", "build", "device", "visual", "functional", "delivery", "install_sessions", "independent_review"],
+  "properties": {
+    "schema_version": {"enum": [3, 4]},
+    "static": {"type": "object"},
+    "build": {"type": "object"},
+    "device": {"type": "object", "properties": {"cases": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/execution_case"}}}},
+    "visual": {"type": "object"},
+    "functional": {"type": "object", "properties": {"cases": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/execution_case"}}}},
+    "install_sessions": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/install_session"}},
+    "captures": {"type": "array", "items": {"$ref": "quality-records.schema.json#/$defs/capture"}},
+    "independent_review": {"$ref": "quality-records.schema.json#/$defs/independent_review_section"},
+    "delivery": {"type": "object"},
+    "package_set": {"$ref": "package-set.schema.json"}
+  }
+}

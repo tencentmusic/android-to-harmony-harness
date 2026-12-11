@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kugou.example/harness/evidence.schema.json",
+  "title": "Migration Evidence Ledger",
+  "type": "object",
+  "required": ["schema_version", "retrieval", "coverage", "items", "conflicts", "review_package"],
+  "properties": {
+    "schema_version": {"enum": [3, 4]},
+    "retrieval": {"type": "object", "required": ["budget", "queries"]},
+    "coverage": {"type": "array", "items": {"type": "object", "required": ["area", "status", "evidence_ids"], "properties": {
+      "area": {"type": "string", "minLength": 1}, "status": {"enum": ["pending", "complete", "not_applicable"]},
+      "evidence_ids": {"$ref": "quality-records.schema.json#/$defs/ids"}, "note": {"type": "string"}
+    }}},
+    "review_package": {"$ref": "review-package.schema.json"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "claim", "confidence", "sources"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "claim": {"type": "string", "minLength": 1},
+          "confidence": {"enum": ["confirmed", "inferred", "unknown"]},
+          "sources": {"type": "array"}
+        }
+      }
+    },
+    "conflicts": {"type": "array"}
+  }
+}

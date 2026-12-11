@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "record_type": "harness_fixture",
+  "fixture_id": "official-recommend-offline-v1",
+  "status": "ready",
+  "synthetic": true,
+  "purpose": "Validator regression data only; not Android/Harmony business execution or real device verification.",
+  "data": {
+    "first_open": {"cache": null, "feature_enabled": true, "official_request_count": 1, "visible": true},
+    "cached_last_page": {"cache": {"page": 6, "is_last_page": true}, "feature_enabled": true, "official_request_count": 1},
+    "disabled": {"feature_enabled": false, "official_request_count": 0, "visible": false},
+    "async_previews": {"before": [], "after": ["fixture://preview-a", "fixture://preview-b"], "card_count": 2},
+    "optional_missing": {"server_item": {"cid": 101}, "previews": [], "crashed": false},
+    "preview_request": {"params": {"appid": 1131, "entranceType": 3, "pageSize": 3, "page": 1}, "candidate_count": 3},
+    "category_page2": {"params": {"appid": 1131, "entranceType": 1, "page": 2}, "response": {"pageSize": 20, "pageIndex": 2, "room_ids": [201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220]}, "display": {"columns": 2, "new_room_visible": true}},
+    "consumer_merge": {"base_json": "{\"cid\":101,\"entry\":\"home\",\"token\":\"old\"}", "overlay_json": "{\"token\":\"new\",\"pageIndex\":2}", "final_consumer": {"room_id": 201, "skt_ext": {"cid":101,"entry":"home","token":"new","pageIndex":2}}, "route_room_id": 201},
+    "invalid_merge": {"overlay_json": "{invalid", "parse_valid": false, "crashed": false, "final_consumer": {"skt_ext": {"cid":101,"entry":"home","token":"old"}}}
+  }
+}
